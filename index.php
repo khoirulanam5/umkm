@@ -198,7 +198,8 @@ if (!$result) {
                             <p><b>Deskripsi:</b> <?= htmlspecialchars($umkm['deskripsi']) ?></p>
                             <p><b>Alamat:</b> <?= htmlspecialchars($umkm['alamat_usaha']) ?></p>
                             <p><b>Pemilik:</b> <?= htmlspecialchars($umkm['nama_pemilik'] ?? '-') ?></p>
-                            <p><b>Tanggal:</b> <?= htmlspecialchars($umkm['tanggal_pengajuan']) ?></p>
+                            <p><b>Tanggal Pengajuan:</b> <?= htmlspecialchars($umkm['tanggal_pengajuan']) ?></p>
+                            <p><b>Tahun Berdiri:</b> <?= htmlspecialchars($umkm['tahun_berdiri'] ?? '-') ?></p>
                             <p><b>Status:</b>
                                 <span class="badge 
                                     <?php 

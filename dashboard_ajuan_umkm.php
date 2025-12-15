@@ -21,6 +21,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $nama_lokasi    = mysqli_real_escape_string($conn, $_POST['nama_lokasi']);
     $latitude       = mysqli_real_escape_string($conn, $_POST['latitude']);
     $longitude      = mysqli_real_escape_string($conn, $_POST['longitude']);
+    $omzet          = mysqli_real_escape_string($conn, $_POST['omzet']);
+    $jumlah_karyawan= mysqli_real_escape_string($conn, $_POST['jumlah_karyawan']);
+    $tahun_berdiri  = mysqli_real_escape_string($conn, $_POST['tahun_berdiri']);
     $tanggal        = mysqli_real_escape_string($conn, $_POST['tanggal_pengajuan']);
     $status         = 'menunggu';
     $kategori_usaha = mysqli_real_escape_string($conn, $_POST['kategori_usaha']);
@@ -35,6 +38,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     nama_lokasi='$nama_lokasi',
                     latitude='$latitude',
                     longitude='$longitude',
+                    omzet='$omzet',
+                    jumlah_karyawan='$jumlah_karyawan',
+                    tahun_berdiri='$tahun_berdiri',
                     tanggal_pengajuan='$tanggal',
                     kategori_usaha='$kategori_usaha'
                 WHERE id_pengajuan='$id_edit' AND user_id='$user_id'";
@@ -42,9 +48,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         // 🆕 INSERT BARU
         $id_pengajuan = generateId($conn, 'pengajuan', 'id_pengajuan', 'PNG');
         $sql = "INSERT INTO pengajuan 
-                (id_pengajuan, user_id, nama_pemilik, nama_usaha, alamat_usaha, deskripsi, nama_lokasi, latitude, longitude, tanggal_pengajuan, status, kategori_usaha)
+                (id_pengajuan, user_id, nama_pemilik, nama_usaha, alamat_usaha, deskripsi, nama_lokasi, latitude, longitude, omzet, jumlah_karyawan, tahun_berdiri, tanggal_pengajuan, status, kategori_usaha)
                 VALUES 
-                ('$id_pengajuan', '$user_id', '$nama_pemilik', '$nama_usaha', '$alamat', '$deskripsi', '$nama_lokasi', '$latitude', '$longitude', '$tanggal', '$status', '$kategori_usaha')";
+                ('$id_pengajuan', '$user_id', '$nama_pemilik', '$nama_usaha', '$alamat', '$deskripsi', '$nama_lokasi', '$latitude', '$longitude', '$omzet', '$jumlah_karyawan', '$tahun_bardiri', '$tanggal', '$status', '$kategori_usaha')";
     }
 
     if ($conn->query($sql)) {
@@ -100,6 +106,21 @@ $ajuan = $conn->query("SELECT * FROM pengajuan WHERE user_id='$user_id' ORDER BY
             </div>
 
             <div class="mb-3">
+                <label>Omzet</label>
+                <input type="number" name="omzet" class="form-control" required value="<?= htmlspecialchars($edit_data['omzet'] ?? '') ?>">
+            </div>
+
+            <div class="mb-3">
+                <label>Jumlah Karyawan</label>
+                <input type="text" name="jumlah_karyawan" class="form-control" required value="<?= htmlspecialchars($edit_data['jumlah_karyawan'] ?? '') ?>">
+            </div>
+
+            <div class="mb-3">
+                <label>Tahun Berdiri</label>
+                <input type="text" name="tahun_berdiri" class="form-control" required value="<?= htmlspecialchars($edit_data['tahun_berdiri'] ?? '') ?>">
+            </div>
+
+            <div class="mb-3">
                 <label>Deskripsi Usaha</label>
                 <textarea name="deskripsi" class="form-control" rows="3"><?= htmlspecialchars($edit_data['deskripsi'] ?? '') ?></textarea>
             </div>
@@ -134,6 +155,9 @@ $ajuan = $conn->query("SELECT * FROM pengajuan WHERE user_id='$user_id' ORDER BY
                     <th>Usaha</th>
                     <th>Alamat</th>
                     <th>Lokasi</th>
+                    <th>Omzet</th>
+                    <th>Jumlah Karyawan</th>
+                    <th>Tahun Berdiri</th>
                     <th>Deskripsi</th>
                     <th>Tanggal</th>
                     <th>Status</th>
@@ -158,6 +182,9 @@ $ajuan = $conn->query("SELECT * FROM pengajuan WHERE user_id='$user_id' ORDER BY
                             <span class="text-muted">Belum diisi</span>
                         <?php endif; ?>
                     </td>
+                    <td><?= htmlspecialchars($row['omzet']) ?></td>
+                    <td><?= htmlspecialchars($row['jumlah_karyawan']) ?></td>
+                    <td><?= htmlspecialchars($row['tahun_berdiri']) ?></td>
                     <td><?= htmlspecialchars($row['deskripsi']) ?></td>
                     <td><?= $row['tanggal_pengajuan'] ?></td>
                     <td><span class="badge bg-<?= $warna ?>"><?= ucfirst($row['status']) ?></span></td>

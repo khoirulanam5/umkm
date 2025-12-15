@@ -69,6 +69,9 @@ $result = $conn->query($query);
             <th>Kategori Usaha</th>
             <th>Alamat</th>
             <th>Deskripsi</th>
+            <th>Omzet</th>
+            <th>Jumlah Karyawan</th>
+            <th>Tahun Berdiri</th>
             <th>Tanggal Pengajuan</th>
             <th>Status</th>
             <th>Aksi</th>
@@ -83,6 +86,9 @@ $result = $conn->query($query);
             <td><?= htmlspecialchars($row['kategori_usaha']); ?></td>
             <td><?= htmlspecialchars($row['alamat_usaha']); ?></td>
             <td><?= htmlspecialchars($row['deskripsi']); ?></td>
+            <td><?= htmlspecialchars($row['omzet']); ?></td>
+            <td><?= htmlspecialchars($row['jumlah_karyawan']); ?></td>
+            <td><?= htmlspecialchars($row['tahun_berdiri']); ?></td>
             <td><?= htmlspecialchars($row['tanggal_pengajuan']); ?></td>
             <td>
                 <?php if($row['status']=='menunggu'): ?>
@@ -116,17 +122,22 @@ $result = $conn->query($query);
 
 <?php
 // === DETAIL PENGAJUAN ===
-if (isset($_GET['aksi']) && $_GET['aksi'] === 'lihat' && isset($_GET['id'])):
-    $id_pengajuan = intval($_GET['id']);
+if (isset($_GET['aksi'], $_GET['id']) && $_GET['aksi'] === 'lihat'):
 
-    $q_pengajuan = $conn->query("
-        SELECT p.*, u.nama AS nama_user 
-        FROM pengajuan p 
-        JOIN users u ON p.user_id = u.id 
-        WHERE p.id_pengajuan = $id_pengajuan
+    $id_pengajuan = trim($_GET['id']);
+
+    // ===== DETAIL PENGAJUAN =====
+    $stmt = $conn->prepare("
+        SELECT p.*, u.nama AS nama_user
+        FROM pengajuan p
+        LEFT JOIN users u ON p.user_id = u.id
+        WHERE p.id_pengajuan = ?
     ");
+    $stmt->bind_param("s", $id_pengajuan);
+    $stmt->execute();
+    $q_pengajuan = $stmt->get_result();
 
-    if ($q_pengajuan && $q_pengajuan->num_rows > 0):
+    if ($q_pengajuan->num_rows > 0):
         $data = $q_pengajuan->fetch_assoc();
 ?>
 <hr>
@@ -143,11 +154,18 @@ if (isset($_GET['aksi']) && $_GET['aksi'] === 'lihat' && isset($_GET['id'])):
 
 <h5>📦 Produk Terkait</h5>
 <?php
-$q_produk = $conn->query("SELECT * FROM produk WHERE id_pengajuan = $id_pengajuan");
-if ($q_produk && $q_produk->num_rows > 0):
+    // ===== PRODUK =====
+    $stmt_produk = $conn->prepare("SELECT * FROM produk WHERE id_pengajuan = ?");
+    $stmt_produk->bind_param("s", $id_pengajuan);
+    $stmt_produk->execute();
+    $q_produk = $stmt_produk->get_result();
+
+    if ($q_produk->num_rows > 0):
 ?>
 <table class="table table-sm table-bordered">
-    <thead><tr><th>Nama Produk</th><th>Harga</th><th>Deskripsi</th><th>Foto</th></tr></thead>
+    <thead>
+        <tr><th>Nama Produk</th><th>Harga</th><th>Deskripsi</th><th>Foto</th></tr>
+    </thead>
     <tbody>
     <?php while($p = $q_produk->fetch_assoc()): ?>
         <tr>
@@ -155,7 +173,7 @@ if ($q_produk && $q_produk->num_rows > 0):
             <td>Rp <?= number_format($p['harga'], 0, ',', '.'); ?></td>
             <td><?= htmlspecialchars($p['deskripsi']); ?></td>
             <td>
-                <?php if(!empty($p['foto'])): ?>
+                <?php if (!empty($p['foto'])): ?>
                     <img src="uploads/<?= htmlspecialchars($p['foto']); ?>" width="80">
                 <?php endif; ?>
             </td>
@@ -163,26 +181,41 @@ if ($q_produk && $q_produk->num_rows > 0):
     <?php endwhile; ?>
     </tbody>
 </table>
-<?php else: ?><p><i>Tidak ada produk yang diunggah.</i></p><?php endif; ?>
+<?php else: ?>
+    <p><i>Tidak ada produk yang diunggah.</i></p>
+<?php endif; ?>
 
 <h5>📁 Dokumen Pendukung</h5>
 <?php
-$q_dok = $conn->query("SELECT * FROM dokumen_umkm WHERE id_pengajuan = $id_pengajuan");
-if ($q_dok && $q_dok->num_rows > 0):
+    // ===== DOKUMEN =====
+    $stmt_dok = $conn->prepare("SELECT * FROM dokumen_umkm WHERE id_pengajuan = ?");
+    $stmt_dok->bind_param("s", $id_pengajuan);
+    $stmt_dok->execute();
+    $q_dok = $stmt_dok->get_result();
+
+    if ($q_dok->num_rows > 0):
 ?>
 <table class="table table-sm table-bordered">
-    <thead><tr><th>Nama Dokumen</th><th>File</th><th>Tanggal Upload</th></tr></thead>
+    <thead>
+        <tr><th>Nama Dokumen</th><th>File</th><th>Tanggal Upload</th></tr>
+    </thead>
     <tbody>
     <?php while($d = $q_dok->fetch_assoc()): ?>
         <tr>
             <td><?= htmlspecialchars($d['nama_dokumen']); ?></td>
-            <td><a href="uploads/<?= htmlspecialchars($d['file_dokumen']); ?>" target="_blank"><?= htmlspecialchars($d['file_dokumen']); ?></a></td>
+            <td>
+                <a href="uploads/<?= htmlspecialchars($d['file_dokumen']); ?>" target="_blank">
+                    <?= htmlspecialchars($d['file_dokumen']); ?>
+                </a>
+            </td>
             <td><?= htmlspecialchars($d['tanggal_upload']); ?></td>
         </tr>
     <?php endwhile; ?>
     </tbody>
 </table>
-<?php else: ?><p><i>Tidak ada dokumen yang diunggah.</i></p><?php endif; ?>
+<?php else: ?>
+    <p><i>Tidak ada dokumen yang diunggah.</i></p>
+<?php endif; ?>
 
 <?php
     else:
