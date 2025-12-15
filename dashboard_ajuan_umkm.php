@@ -182,7 +182,7 @@ $ajuan = $conn->query("SELECT * FROM pengajuan WHERE user_id='$user_id' ORDER BY
                             <span class="text-muted">Belum diisi</span>
                         <?php endif; ?>
                     </td>
-                    <td><?= htmlspecialchars($row['omzet']) ?></td>
+                    <td>Rp <?= number_format($row['omzet'],0,',','.') ?></td>
                     <td><?= htmlspecialchars($row['jumlah_karyawan']) ?></td>
                     <td><?= htmlspecialchars($row['tahun_berdiri']) ?></td>
                     <td><?= htmlspecialchars($row['deskripsi']) ?></td>
